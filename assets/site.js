@@ -36,3 +36,26 @@ for (const button of document.querySelectorAll("[data-copy]")) {
     catch { status.textContent = "Adres kopyalanamadı. Yukarıdaki adresi seçip kopyalayabilirsin."; }
   });
 }
+
+// Accessible zoom. The image link also works without JavaScript.
+if (typeof HTMLDialogElement !== "undefined" && document.querySelector("[data-exploded]")) {
+  const dlg = document.createElement("dialog");
+  dlg.className = "exploded-dialog";
+  const title = document.querySelector(".detail-hero h1")?.textContent || "Parçalarını Keşfet";
+  dlg.setAttribute("aria-label", title + " – büyütülmüş görünüm");
+  dlg.innerHTML = '<div class="dialog-bar"><strong></strong><button class="close-image" type="button">Kapat ×</button></div><img alt=""><a class="open-original" target="_blank" rel="noopener">Görseli tam boyutta aç</a>';
+  dlg.querySelector("strong").textContent = title + " · Parçalarını Keşfet";
+  dlg.querySelector("button").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", (event) => { if (event.target === dlg) dlg.close(); });
+  document.body.appendChild(dlg);
+  for (const link of document.querySelectorAll("[data-exploded]")) {
+    link.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      event.preventDefault();
+      dlg.querySelector("img").src = link.href;
+      dlg.querySelector("img").alt = document.querySelector(".exploded-link img")?.alt || title + " parçalarına ayrılmış görünüm";
+      dlg.querySelector(".open-original").href = link.href;
+      dlg.showModal();
+    });
+  }
+}
